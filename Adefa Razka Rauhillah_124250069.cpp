@@ -1,69 +1,27 @@
 #include <iostream>
 #include <iomanip>
+#include <algorithm>
 #include <limits>
 
 using namespace std;
 
-
+// ===== STRUKTUR DATA LAGU (Record) =====
 struct Lagu {
-    char judul[100];
-    char penyanyi[100];
+    string judul;
+    string penyanyi;
     double durasi;
     int tahun;
 };
 
-
-int panjangStr(const char* s) {
-    int i = 0;
-    while (s[i] != '\0') i++;
-    return i;
-}
-
-void salinStr(char* tujuan, const char* sumber) {
-    int i = 0;
-    while (sumber[i] != '\0') {
-        tujuan[i] = sumber[i];
-        i++;
-    }
-    tujuan[i] = '\0';
-}
-
-
-char toUpperChar(char c) {
-    if (c >= 'a' && c <= 'z') return c - 32;
-    return c;
-}
-
-
-int bandingStr(const char* a, const char* b) {
-    int i = 0;
-    while (a[i] != '\0' && b[i] != '\0') {
-        char ca = toUpperChar(a[i]);
-        char cb = toUpperChar(b[i]);
-        if (ca != cb) return ca - cb;
-        i++;
-    }
-    return toUpperChar(a[i]) - toUpperChar(b[i]);
-}
-
-bool strKosong(const char* s) {
-    return s[0] == '\0';
-}
-
-// Baca satu baris input (pengganti getline untuk char array)
-void bacaBaris(char* buffer, int maks) {
-    cin.getline(buffer, maks);
-}
-
-
+// ===== BST (Pohon Telusur Biner) =====
 struct NodeBST {
     Lagu data;
     NodeBST* kiri;
     NodeBST* kanan;
-    NodeBST(Lagu l) : data(l), kiri(NULL), kanan(NULL) {}
+    NodeBST(Lagu l) : data(l), kiri(NULL), kanan(NULL) {} // Menggunakan NULL sesuai modul
 };
 
-
+// ===== QUEUE (Antrian untuk playlist pemutaran - Prinsip FIFO) =====
 struct NodeQueue {
     Lagu data;
     NodeQueue* next;
@@ -74,44 +32,51 @@ struct Queue {
     NodeQueue* depan;
     NodeQueue* belakang;
     int ukuran;
-
+    
+    // Inisialisasi awal Queue (buatqueue)
     Queue() : depan(NULL), belakang(NULL), ukuran(0) {}
 
+    // Mengecek Queue Kosong
     bool kosong() { return depan == NULL; }
 
+    // Operasi Menambah Elemen Baru (Enqueue) di posisi belakang
     void enqueue(Lagu l) {
-        NodeQueue* NB = new NodeQueue(l);
+        NodeQueue* NB = new NodeQueue(l); // NB = Node Baru
         NB->next = NULL;
+        
         if (kosong()) {
-            depan = NB;
+            depan = NB; // Jika kosong, depan dan belakang menunjuk ke NB
         } else {
-            belakang->next = NB;
+            belakang->next = NB; // Sambungkan node belakang saat ini ke NB
         }
-        belakang = NB;
+        belakang = NB; // Update posisi belakang
         ukuran++;
     }
 
+    // Operasi Mengambil Elemen Paling Depan (Dequeue)
     Lagu dequeue() {
-        if (kosong()) {
-            Lagu kosongL;
-            kosongL.judul[0] = '\0';
-            return kosongL;
+        if (kosong()) throw runtime_error("Queue kosong!");
+        
+        NodeQueue* hapus = depan; // Pointer untuk node yang akan dihapus
+        Lagu info = hapus->data;  // Simpan info data (Info Dequeue)
+        
+        depan = depan->next;      // Geser depan ke node berikutnya
+        if (depan == NULL) {
+            belakang = NULL;
         }
-        NodeQueue* hapus = depan;
-        Lagu info = hapus->data;
-        depan = depan->next;
-        if (depan == NULL) belakang = NULL;
-        delete hapus;
+        
+        delete hapus; // Bebaskan memori
         ukuran--;
         return info;
     }
 
     Lagu peek() {
+        if (kosong()) throw runtime_error("Queue kosong!");
         return depan->data;
     }
 };
 
-
+// ===== STACK (Tumpukan untuk riwayat pemutaran - Prinsip LIFO) =====
 struct NodeStack {
     Lagu data;
     NodeStack* next;
@@ -119,32 +84,45 @@ struct NodeStack {
 };
 
 struct Stack {
-    NodeStack* atas;
+    NodeStack* atas; // top
     int ukuran;
-
+    
+    // Inisialisasi awal Stack (buatstack)
     Stack() : atas(NULL), ukuran(0) {}
 
+    // Mengecek Stack Kosong
     bool kosong() { return atas == NULL; }
 
+    // Operasi Menambah Elemen Baru (Push) di posisi paling atas (top)
     void push(Lagu l) {
-        NodeStack* NB = new NodeStack(l);
-        NB->next = atas;
-        atas = NB;
+        NodeStack* NB = new NodeStack(l); // NB = Node Baru
+        NB->next = NULL;
+        
+        if (kosong()) {
+            atas = NB;
+        } else {
+            NB->next = atas; // Sambungkan node baru ke atas saat ini
+            atas = NB;       // Pindahkan atas ke node baru
+        }
         ukuran++;
     }
 
+    // Operasi Mengambil Elemen Teratas (Pop)
     Lagu pop() {
-        if (kosong()) {
-            Lagu kosongL;
-            kosongL.judul[0] = '\0';
-            return kosongL;
-        }
-        NodeStack* hapus = atas;
-        Lagu info = hapus->data;
-        atas = atas->next;
-        delete hapus;
+        if (kosong()) throw runtime_error("Stack kosong!");
+        
+        NodeStack* hapus = atas; // Pointer untuk node yang akan dihapus
+        Lagu info = hapus->data; // Simpan info data (Info Pop)
+        
+        atas = atas->next;       // Turunkan posisi atas
+        delete hapus;            // Bebaskan memori
         ukuran--;
         return info;
+    }
+
+    Lagu peek() {
+        if (kosong()) throw runtime_error("Stack kosong!");
+        return atas->data;
     }
 };
 
@@ -153,18 +131,15 @@ NodeBST* root = NULL;
 Queue playlistAktif;
 Stack riwayat;
 
-
+// ===== FUNGSI UTILITAS =====
 void printGaris() {
-    for (int i = 0; i < 70; i++) cout << '-';
-    cout << endl;
+    cout << string(70, '-') << endl;
 }
 
-void printHeader(const char* judul) {
-    cout << "\n";
-    for (int i = 0; i < 35; i++) cout << '=';
-    cout << "\n  " << judul << "\n";
-    for (int i = 0; i < 35; i++) cout << '=';
-    cout << "\n";
+void printHeader(string judul) {
+    cout << "\n" << string(35, '=') << endl;
+    cout << "  " << judul << endl;
+    cout << string(35, '=') << endl;
 }
 
 void printHeaderTabel() {
@@ -185,11 +160,11 @@ void printLaguTabel(const Lagu& l) {
 }
 
 void clearScreen() {
-#ifdef _WIN32
-    system("cls");
-#else
-    system("clear");
-#endif
+    #ifdef _WIN32
+        system("cls");
+    #else
+        system("clear");
+    #endif
 }
 
 void pressAnyKey() {
@@ -198,39 +173,48 @@ void pressAnyKey() {
     cin.get();
 }
 
+string toUpper(string s) {
+    transform(s.begin(), s.end(), s.begin(), ::toupper);
+    return s;
+}
 
+// ===== OPERASI BST =====
 NodeBST* sisipBST(NodeBST* node, Lagu l) {
     if (node == NULL) return new NodeBST(l);
-
-    int cmp = bandingStr(l.judul, node->data.judul);
-
-    if (cmp < 0)
+    
+    string judulBaru = toUpper(l.judul);
+    string judulNode = toUpper(node->data.judul);
+    
+    if (judulBaru < judulNode)
         node->kiri = sisipBST(node->kiri, l);
-    else if (cmp > 0)
+    else if (judulBaru > judulNode)
         node->kanan = sisipBST(node->kanan, l);
     else
         cout << "  [!] Lagu \"" << l.judul << "\" sudah ada di database!\n";
-
+        
     return node;
 }
 
 NodeBST* cariMinBST(NodeBST* node) {
-    NodeBST* bantu = node;
-    while (bantu->kiri != NULL)
+    NodeBST* bantu = node; // Menggunakan iterator bantu
+    while (bantu->kiri != NULL) {
         bantu = bantu->kiri;
+    }
     return bantu;
 }
 
-NodeBST* hapusBST(NodeBST* node, const char* judul) {
+NodeBST* hapusBST(NodeBST* node, string judul) {
     if (node == NULL) return NULL;
-
-    int cmp = bandingStr(judul, node->data.judul);
-
-    if (cmp < 0)
+    
+    string judulCari = toUpper(judul);
+    string judulNode = toUpper(node->data.judul);
+    
+    if (judulCari < judulNode)
         node->kiri = hapusBST(node->kiri, judul);
-    else if (cmp > 0)
+    else if (judulCari > judulNode)
         node->kanan = hapusBST(node->kanan, judul);
     else {
+        // Node dengan satu anak atau tanpa anak
         if (node->kiri == NULL) {
             NodeBST* hapus = node->kanan;
             delete node;
@@ -240,6 +224,7 @@ NodeBST* hapusBST(NodeBST* node, const char* judul) {
             delete node;
             return hapus;
         }
+        // Node dengan dua anak
         NodeBST* penggantiNode = cariMinBST(node->kanan);
         node->data = penggantiNode->data;
         node->kanan = hapusBST(node->kanan, penggantiNode->data.judul);
@@ -247,13 +232,16 @@ NodeBST* hapusBST(NodeBST* node, const char* judul) {
     return node;
 }
 
-NodeBST* cariBST(NodeBST* node, const char* judul) {
+// Pencarian pada BST
+NodeBST* cariBST(NodeBST* node, string judul) {
     if (node == NULL) return NULL;
-
-    int cmp = bandingStr(judul, node->data.judul);
-
-    if (cmp == 0) return node;
-    if (cmp < 0)  return cariBST(node->kiri, judul);
+    
+    string judulCari = toUpper(judul);
+    string judulNode = toUpper(node->data.judul);
+    
+    if (judulCari == judulNode) return node;
+    if (judulCari < judulNode) return cariBST(node->kiri, judul);
+    
     return cariBST(node->kanan, judul);
 }
 
@@ -280,42 +268,35 @@ void postorder(NodeBST* node) {
 
 bool bstKosong() { return root == NULL; }
 
+// ===== MENU 1: TAMBAH LAGU =====
 void tambahLagu() {
     printHeader("TAMBAH LAGU");
     Lagu l;
-
-    cout << "  Judul Lagu    : ";
-    cin.ignore();
-    bacaBaris(l.judul, 100);
-    if (strKosong(l.judul)) {
+    cout << "  Judul Lagu    : "; cin.ignore(); getline(cin, l.judul);
+    if (l.judul.empty()) {
         cout << "  [!] Judul lagu tidak boleh kosong!\n";
         pressAnyKey();
         return;
     }
-
-    cout << "  Penyanyi      : ";
-    bacaBaris(l.penyanyi, 100);
-
+    cout << "  Penyanyi      : "; getline(cin, l.penyanyi);
     cout << "  Tahun Terbit  : ";
     while (!(cin >> l.tahun) || l.tahun < 1900 || l.tahun > 2100) {
         cout << "  [!] Tahun tidak valid. Masukkan ulang: ";
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
     }
-
     cout << "  Durasi Lagu   : ";
     while (!(cin >> l.durasi) || l.durasi <= 0) {
         cout << "  [!] Durasi tidak valid. Masukkan ulang: ";
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
     }
-
     root = sisipBST(root, l);
     cout << "\n  Lagu berhasil ditambahkan!\n";
     pressAnyKey();
 }
 
-
+// ===== MENU 2: TAMPILKAN PLAYLIST BST =====
 void tampilkanPlaylist() {
     printHeader("TAMPILKAN PLAYLIST");
     if (bstKosong()) {
@@ -323,7 +304,6 @@ void tampilkanPlaylist() {
         pressAnyKey();
         return;
     }
-
     cout << "\n  Pilih metode penampilan:\n";
     cout << "  1. Preorder\n";
     cout << "  2. Inorder\n";
@@ -337,18 +317,17 @@ void tampilkanPlaylist() {
         pressAnyKey();
         return;
     }
-
     cout << "\n";
     printHeaderTabel();
     switch (pilih) {
-        case 1: preorder(root);  break;
-        case 2: inorder(root);   break;
+        case 1: preorder(root); break;
+        case 2: inorder(root); break;
         case 3: postorder(root); break;
     }
     pressAnyKey();
 }
 
-
+// ===== MENU 3: CARI LAGU =====
 void cariLagu() {
     printHeader("CARI LAGU");
     if (bstKosong()) {
@@ -356,27 +335,24 @@ void cariLagu() {
         pressAnyKey();
         return;
     }
-
-    char judul[100];
-    cout << "  Masukkan judul lagu: ";
-    cin.ignore();
-    bacaBaris(judul, 100);
-
+    string judul;
+    cout << "  Masukkan judul lagu: "; cin.ignore(); getline(cin, judul);
+    
     NodeBST* hasil = cariBST(root, judul);
-
+    
     if (hasil == NULL) {
         cout << "  [!] Lagu \"" << judul << "\" tidak ditemukan!\n";
     } else {
         cout << "\n  === DATA LAGU ===\n";
-        cout << "  Judul    : " << hasil->data.judul    << "\n";
+        cout << "  Judul    : " << hasil->data.judul << "\n";
         cout << "  Penyanyi : " << hasil->data.penyanyi << "\n";
-        cout << "  Tahun    : " << hasil->data.tahun    << "\n";
-        cout << "  Durasi   : " << hasil->data.durasi   << " menit\n";
+        cout << "  Tahun    : " << hasil->data.tahun << "\n";
+        cout << "  Durasi   : " << hasil->data.durasi << " menit\n";
     }
     pressAnyKey();
 }
 
-
+// ===== MENU 4: TAMBAH LAGU KE PLAYLIST AKTIF =====
 void tambahKePlaylist() {
     printHeader("TAMBAH LAGU KE PLAYLIST");
     if (bstKosong()) {
@@ -384,14 +360,11 @@ void tambahKePlaylist() {
         pressAnyKey();
         return;
     }
-
-    char judul[100];
-    cout << "  Masukkan judul lagu: ";
-    cin.ignore();
-    bacaBaris(judul, 100);
-
+    string judul;
+    cout << "  Masukkan judul lagu: "; cin.ignore(); getline(cin, judul);
+    
     NodeBST* hasil = cariBST(root, judul);
-
+    
     if (hasil == NULL) {
         cout << "  [!] Lagu \"" << judul << "\" tidak ditemukan di database!\n";
     } else {
@@ -401,7 +374,7 @@ void tambahKePlaylist() {
     pressAnyKey();
 }
 
-
+// ===== MENU 5: TAMPILKAN PLAYLIST AKTIF =====
 void tampilkanPlaylistAktif() {
     printHeader("PLAYLIST AKTIF");
     if (playlistAktif.kosong()) {
@@ -409,9 +382,10 @@ void tampilkanPlaylistAktif() {
         pressAnyKey();
         return;
     }
-
     printHeaderTabel();
-    NodeQueue* bantu = playlistAktif.depan;
+    
+    // Iterator penelusuran (traversal) seperti pada materi Linked List
+    NodeQueue* bantu = playlistAktif.depan; 
     while (bantu != NULL) {
         printLaguTabel(bantu->data);
         bantu = bantu->next;
@@ -419,7 +393,7 @@ void tampilkanPlaylistAktif() {
     pressAnyKey();
 }
 
-
+// ===== MENU 6: PUTAR LAGU =====
 void putarLagu() {
     printHeader("PUTAR LAGU");
     if (playlistAktif.kosong()) {
@@ -427,18 +401,15 @@ void putarLagu() {
         pressAnyKey();
         return;
     }
-
     while (!playlistAktif.kosong()) {
         Lagu l = playlistAktif.dequeue();
         riwayat.push(l);
-
-        cout << "\n  ";
-        for (int i = 0; i < 35; i++) cout << '=';
-        cout << "\n  Sedang memutar:\n";
-        cout << "  " << l.judul << " - " << l.penyanyi << "\n  ";
-        for (int i = 0; i < 35; i++) cout << '=';
-        cout << "\n";
-
+        
+        cout << "\n  " << string(35, '=') << "\n";
+        cout << "  Sedang memutar:\n";
+        cout << "  " << l.judul << " - " << l.penyanyi << "\n";
+        cout << "  " << string(35, '=') << "\n";
+        
         if (!playlistAktif.kosong()) {
             cout << "\n  1. Lagu Berikutnya\n";
             cout << "  2. Stop Playlist\n";
@@ -454,7 +425,7 @@ void putarLagu() {
     pressAnyKey();
 }
 
-
+// ===== MENU 7: REPLAY LAGU =====
 void replayLagu() {
     printHeader("REPLAY LAGU");
     if (bstKosong()) {
@@ -462,19 +433,17 @@ void replayLagu() {
         pressAnyKey();
         return;
     }
-
-    char judul[100];
-    cout << "  Masukkan judul lagu: ";
-    cin.ignore();
-    bacaBaris(judul, 100);
-
+    string judul;
+    cout << "  Masukkan judul lagu: "; cin.ignore(); getline(cin, judul);
+    
     NodeBST* hasil = cariBST(root, judul);
+    
     if (hasil == NULL) {
         cout << "  [!] Lagu \"" << judul << "\" tidak ditemukan!\n";
         pressAnyKey();
         return;
     }
-
+    
     Lagu l = hasil->data;
     cout << "\n  === MODE REPLAY ===\n";
     cout << "  1. Replay berdasarkan jumlah\n";
@@ -488,7 +457,7 @@ void replayLagu() {
         pressAnyKey();
         return;
     }
-
+    
     if (mode == 1) {
         int jumlah;
         cout << "  Berapa kali replay: ";
@@ -521,7 +490,7 @@ void replayLagu() {
     pressAnyKey();
 }
 
-
+// ===== MENU 8: RIWAYAT LAGU =====
 void riwayatLagu() {
     printHeader("RIWAYAT LAGU");
     if (riwayat.kosong()) {
@@ -529,16 +498,18 @@ void riwayatLagu() {
         pressAnyKey();
         return;
     }
-
     printHeaderTabel();
-    NodeStack* bantu = riwayat.atas;
+    
+    // Iterator penelusuran (traversal) menggunakan variabel bantu
+    NodeStack* bantu = riwayat.atas; 
     while (bantu != NULL) {
         printLaguTabel(bantu->data);
-        bantu = bantu->next;
+        bantu = bantu->next; // Pindah ke node bawahnya
     }
     pressAnyKey();
 }
 
+// ===== MENU 9: HAPUS LAGU =====
 void hapusLagu() {
     printHeader("HAPUS LAGU");
     if (bstKosong()) {
@@ -546,13 +517,11 @@ void hapusLagu() {
         pressAnyKey();
         return;
     }
-
-    char judul[100];
-    cout << "  Masukkan judul lagu yang ingin dihapus: ";
-    cin.ignore();
-    bacaBaris(judul, 100);
-
+    string judul;
+    cout << "  Masukkan judul lagu yang ingin dihapus: "; cin.ignore(); getline(cin, judul);
+    
     NodeBST* hasil = cariBST(root, judul);
+    
     if (hasil == NULL) {
         cout << "  [!] Lagu \"" << judul << "\" tidak ditemukan!\n";
     } else {
@@ -568,7 +537,7 @@ void hapusLagu() {
     pressAnyKey();
 }
 
-
+// ===== MAIN =====
 int main() {
     int pilihan;
     do {
@@ -576,12 +545,15 @@ int main() {
         cout << "\n";
         cout << "  ===== 2PLAY =====\n";
         cout << "  1. Tambah Lagu\n";
-        cout << "  2. Tampilkan Lagu\n";
+        cout << "  2. Tampilkan Playlist (BST)\n";
         cout << "  3. Cari Lagu\n";
-        cout << "  4. Replay Lagu\n";
-        cout << "  5. Riwayat Lagu\n";
-        cout << "  6. Hapus Lagu\n";
-        cout << "  7. Keluar\n";
+        cout << "  4. Tambah Lagu ke Playlist Aktif\n";
+        cout << "  5. Tampilkan Playlist Aktif\n";
+        cout << "  6. Putar Lagu\n";
+        cout << "  7. Replay Lagu\n";
+        cout << "  8. Riwayat Lagu\n";
+        cout << "  9. Hapus Lagu\n";
+        cout << "  10. Keluar\n";
         cout << "  Pilih Menu: ";
 
         if (!(cin >> pilihan)) {
@@ -593,16 +565,19 @@ int main() {
         }
 
         switch (pilihan) {
-            case 1:  tambahLagu();        break;
+            case 1:  tambahLagu(); break;
             case 2:  tampilkanPlaylist(); break;
-            case 3:  cariLagu();          break;
-            case 4:  replayLagu();        break;
-            case 5:  riwayatLagu();       break;
-            case 6:  hapusLagu();         break;
-            case 7:  cout << "\n  Terima kasih telah menggunakan program.\n\n"; break;
+            case 3:  cariLagu(); break;
+            case 4:  tambahKePlaylist(); break;
+            case 5:  tampilkanPlaylistAktif(); break;
+            case 6:  putarLagu(); break;
+            case 7:  replayLagu(); break;
+            case 8:  riwayatLagu(); break;
+            case 9:  hapusLagu(); break;
+            case 10: cout << "\n  Terima kasih telah menggunakan program.\n\n"; break;
             default: cout << "  [!] Pilihan tidak valid!\n"; pressAnyKey(); break;
         }
-    } while (pilihan != 7);
+    } while (pilihan != 10);
 
     return 0;
 }
