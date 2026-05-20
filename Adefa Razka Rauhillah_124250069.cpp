@@ -5,7 +5,7 @@
 
 using namespace std;
 
-// ===== STRUKTUR DATA LAGU (Record) =====
+
 struct Lagu {
     string judul;
     string penyanyi;
@@ -13,7 +13,7 @@ struct Lagu {
     int tahun;
 };
 
-// ===== BST (Pohon Telusur Biner) =====
+
 struct NodeBST {
     Lagu data;
     NodeBST* kiri;
@@ -21,7 +21,7 @@ struct NodeBST {
     NodeBST(Lagu l) : data(l), kiri(NULL), kanan(NULL) {} // Menggunakan NULL sesuai modul
 };
 
-// ===== QUEUE (Antrian untuk playlist pemutaran - Prinsip FIFO) =====
+
 struct NodeQueue {
     Lagu data;
     NodeQueue* next;
@@ -45,15 +45,15 @@ struct Queue {
         NB->next = NULL;
         
         if (kosong()) {
-            depan = NB; // Jika kosong, depan dan belakang menunjuk ke NB
+            depan = NB; 
         } else {
-            belakang->next = NB; // Sambungkan node belakang saat ini ke NB
+            belakang->next = NB; 
         }
-        belakang = NB; // Update posisi belakang
+        belakang = NB;
         ukuran++;
     }
 
-    // Operasi Mengambil Elemen Paling Depan (Dequeue)
+
     Lagu dequeue() {
         if (kosong()) throw runtime_error("Queue kosong!");
         
@@ -76,7 +76,7 @@ struct Queue {
     }
 };
 
-// ===== STACK (Tumpukan untuk riwayat pemutaran - Prinsip LIFO) =====
+
 struct NodeStack {
     Lagu data;
     NodeStack* next;
@@ -84,7 +84,7 @@ struct NodeStack {
 };
 
 struct Stack {
-    NodeStack* atas; // top
+    NodeStack* atas; 
     int ukuran;
     
     // Inisialisasi awal Stack (buatstack)
@@ -126,12 +126,12 @@ struct Stack {
     }
 };
 
-// ===== GLOBAL POINTER =====
+
 NodeBST* root = NULL;
 Queue playlistAktif;
 Stack riwayat;
 
-// ===== FUNGSI UTILITAS =====
+
 void printGaris() {
     cout << string(70, '-') << endl;
 }
@@ -178,7 +178,7 @@ string toUpper(string s) {
     return s;
 }
 
-// ===== OPERASI BST =====
+
 NodeBST* sisipBST(NodeBST* node, Lagu l) {
     if (node == NULL) return new NodeBST(l);
     
@@ -268,7 +268,7 @@ void postorder(NodeBST* node) {
 
 bool bstKosong() { return root == NULL; }
 
-// ===== MENU 1: TAMBAH LAGU =====
+
 void tambahLagu() {
     printHeader("TAMBAH LAGU");
     Lagu l;
@@ -296,7 +296,7 @@ void tambahLagu() {
     pressAnyKey();
 }
 
-// ===== MENU 2: TAMPILKAN PLAYLIST BST =====
+
 void tampilkanPlaylist() {
     printHeader("TAMPILKAN PLAYLIST");
     if (bstKosong()) {
@@ -327,7 +327,7 @@ void tampilkanPlaylist() {
     pressAnyKey();
 }
 
-// ===== MENU 3: CARI LAGU =====
+
 void cariLagu() {
     printHeader("CARI LAGU");
     if (bstKosong()) {
@@ -352,7 +352,7 @@ void cariLagu() {
     pressAnyKey();
 }
 
-// ===== MENU 4: TAMBAH LAGU KE PLAYLIST AKTIF =====
+
 void tambahKePlaylist() {
     printHeader("TAMBAH LAGU KE PLAYLIST");
     if (bstKosong()) {
@@ -374,7 +374,7 @@ void tambahKePlaylist() {
     pressAnyKey();
 }
 
-// ===== MENU 5: TAMPILKAN PLAYLIST AKTIF =====
+
 void tampilkanPlaylistAktif() {
     printHeader("PLAYLIST AKTIF");
     if (playlistAktif.kosong()) {
@@ -393,7 +393,7 @@ void tampilkanPlaylistAktif() {
     pressAnyKey();
 }
 
-// ===== MENU 6: PUTAR LAGU =====
+
 void putarLagu() {
     printHeader("PUTAR LAGU");
     if (playlistAktif.kosong()) {
@@ -425,7 +425,7 @@ void putarLagu() {
     pressAnyKey();
 }
 
-// ===== MENU 7: REPLAY LAGU =====
+
 void replayLagu() {
     printHeader("REPLAY LAGU");
     if (bstKosong()) {
@@ -490,7 +490,7 @@ void replayLagu() {
     pressAnyKey();
 }
 
-// ===== MENU 8: RIWAYAT LAGU =====
+
 void riwayatLagu() {
     printHeader("RIWAYAT LAGU");
     if (riwayat.kosong()) {
@@ -509,7 +509,7 @@ void riwayatLagu() {
     pressAnyKey();
 }
 
-// ===== MENU 9: HAPUS LAGU =====
+
 void hapusLagu() {
     printHeader("HAPUS LAGU");
     if (bstKosong()) {
@@ -537,7 +537,7 @@ void hapusLagu() {
     pressAnyKey();
 }
 
-// ===== MAIN =====
+
 int main() {
     int pilihan;
     do {
